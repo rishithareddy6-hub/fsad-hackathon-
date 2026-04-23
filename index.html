@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cloud AI Catalog</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .card {
+            background: white;
+            color: black;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        input {
+            padding: 10px;
+            width: 100%;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 10px;
+            width: 100%;
+            border: none;
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #5a67d8;
+        }
+
+        #result {
+            font-size: 18px;
+            margin-top: 10px;
+            color: green;
+            white-space: pre-line;
+        }
+
+        .loading {
+            text-align: center;
+            display: none;
+        }
+
+        .service {
+            background: #f4f4f4;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>☁️ Intelligent Cloud Catalog</h1>
+
+    <!-- Recommendation -->
+    <div class="card">
+        <h3>🤖 Get AI Recommendation</h3>
+        <input type="text" id="query" placeholder="e.g. storage, compute, database">
+        <button onclick="recommend()">Get Recommendation</button>
+
+        <div class="loading" id="loading">⏳ Processing...</div>
+        <p id="result"></p>
+    </div>
+
+    <!-- Add Service -->
+    <div class="card">
+        <h3>➕ Add New Service</h3>
+        <input id="name" placeholder="Service Name">
+        <input id="provider" placeholder="Provider">
+        <input id="category" placeholder="Category">
+        <input id="desc" placeholder="Description">
+
+        <button onclick="addService()">Add Service</button>
+    </div>
+
+    <!-- Show Services -->
+    <div class="card">
+        <h3>📋 Available Services</h3>
+        <button onclick="loadServices()">Load Services</button>
+        <div id="services"></div>
+    </div>
+
+</div>
+
+<script>
+function recommend() {
+    let q = document.getElementById("query").value;
+
+    document.getElementById("loading").style.display = "block";
+    document.getElementById("result").innerText = "";
+
+    fetch(`http://localhost:3000/recommend?q=${q}`)
+        .then(res => res.text())
+        .then(data => {
+            document.getElementById("loading").style.display = "none";
+            document.getElementById("result").innerText = data;
+        })
+        .catch(err => {
+            document.getElementById("loading").style.display = "none";
+            document.getElementById("result").innerText = "Error getting recommendation";
+        });
+}
+
+function addService() {
+    fetch('http://localhost:3000/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            name: name.value,
+            provider: provider.value,
+            category: category.value,
+            description: desc.value
+        })
+    })
+    .then(() => {
+        alert("✅ Service Added!");
+        loadServices();
+    });
+}
+
+function loadServices() {
+    fetch('http://localhost:3000/services')
+        .then(res => res.json())
+        .then(data => {
+            let output = "";
+            data.forEach(s => {
+                output += `
+                    <div class="service">
+                        <b>${s.name}</b> (${s.provider})<br>
+                        ${s.category} - ${s.description}
+                    </div>
+                `;
+            });
+            document.getElementById("services").innerHTML = output;
+        });
+}
+</script>
+
+</body>
+</html>
